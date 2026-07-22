@@ -1,0 +1,36 @@
+{
+  "id": "IL-2026-v1",
+  "taxYear": 2026,
+  "version": "1.0.0",
+  "updatedDate": "2026-07-22",
+  "source": "ערכי ברירת מחדל להמחשה בלבד — מבוססים על מקורות פומביים לשנת 2026",
+  "verified": false,
+  "verificationNote": "כל הערכים טעונים אימות מול רשות המסים והמוסד לביטוח לאומי לפני שימוש בפועל. אינם קשיחים בקוד.",
+  "currency": "ILS",
+  "incomeTaxBrackets": [
+    { "upTo": 84120, "rate": 0.10 },
+    { "upTo": 120720, "rate": 0.14 },
+    { "upTo": 228000, "rate": 0.20 },
+    { "upTo": 301200, "rate": 0.31 },
+    { "upTo": 422640, "rate": 0.35 },
+    { "upTo": 698280, "rate": 0.47 },
+    { "upTo": null, "rate": 0.50 }
+  ],
+  "surtax": { "annualThreshold": 698280, "rate": 0.03 },
+  "creditPointAnnualValue": 2904,
+  "nationalInsurance": {
+    "monthlyFloor": 3442,
+    "monthlyCeiling": 51910,
+    "reducedBracketMonthlyCap": 7703,
+    "reducedRate": 0.0447,
+    "fullRate": 0.1283
+  },
+  "healthInsurance": {
+    "reducedRate": 0.0323,
+    "fullRate": 0.0517
+  },
+  "deductionCaps": {
+    "pensionAnnual": null,
+    "trainingFundAnnual": null
+  }
+}

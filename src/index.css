@@ -1,0 +1,99 @@
+:root {
+  --app-bg: #eceae4;
+  --brand: #14312a;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-bg);
+  font-family: 'Assistant', system-ui, -apple-system, sans-serif;
+  direction: rtl;
+  color: #1b1d1c;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: oklch(0.55 0.08 165);
+  text-decoration: none;
+}
+a:hover {
+  color: oklch(0.45 0.09 165);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* App shell: centre the phone-width viewport on large screens, go full-bleed on phones. */
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: var(--app-bg);
+}
+
+.app-viewport {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f4f2ee;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.08);
+}
+
+@media (min-width: 480px) {
+  .app-shell {
+    padding: 24px 0;
+  }
+  .app-viewport {
+    border-radius: 28px;
+    overflow: hidden;
+    min-height: calc(100vh - 48px);
+    min-height: calc(100dvh - 48px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
