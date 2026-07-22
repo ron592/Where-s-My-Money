@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext.jsx';
-import { BUSINESS_TYPES, SCENARIOS } from '../config/constants.js';
+import { rulePackService } from '../services/rulePackService.js';
+import { BUSINESS_TYPES } from '../config/constants.js';
 import { validateProfile } from '../utils/validation.js';
 import { tokens } from '../styles/tokens.js';
 import Field, { TextInput, Select } from '../components/ui/Field.jsx';
@@ -11,12 +12,15 @@ const STEPS = ['פרטים', 'סוג עוסק', 'נקודות זיכוי', 'מק
 
 export default function OnboardingPage() {
   const navigate = useNavigate();
-  const { profile, updateProfile } = useAppData();
+  const { profile, updateProfile, reload } = useAppData();
+  // Only tax years with a registered rule pack are selectable (others crash
+  // the calculation engine). Today that is 2026.
+  const years = rulePackService.years();
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
   const [form, setForm] = useState({
     displayName: profile?.displayName || '',
-    taxYearActive: profile?.taxYearActive || new Date().getFullYear(),
+    taxYearActive: years.includes(profile?.taxYearActive) ? profile.taxYearActive : years[0],
     businessType: profile?.businessType || 'murshe',
     creditPoints: profile?.creditPoints ?? 2.25,
     knownAdvances: '',
@@ -49,10 +53,10 @@ export default function OnboardingPage() {
       onboardingComplete: true,
       privacy: { ...profile?.privacy, ...form.privacy },
     });
+    // Reload so the active tax year's data is (re)fetched for the saved profile.
+    reload();
     navigate('/dashboard');
   }
-
-  const years = [new Date().getFullYear(), new Date().getFullYear() - 1];
 
   return (
     <div style={{ padding: '18px 22px 24px', display: 'flex', flexDirection: 'column', minHeight: '100%' }}>

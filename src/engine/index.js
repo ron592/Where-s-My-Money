@@ -2,6 +2,7 @@ import { aggregateInputs } from './inputsLayer.js';
 import { calcIncomeTax } from './incomeTaxCalculator.js';
 import { calcNiAndHealth } from './niHealthCalculator.js';
 import { assessUncertainty } from './uncertaintyEngine.js';
+import { recognizedTrainingFund } from './deductions.js';
 
 /**
  * Calculation engine — a deterministic chain of pure steps.
@@ -28,15 +29,31 @@ export function runCalculation({ yearData, profile, rulePack, scenario = 'expect
   const recognizedExpenses = inputs.recognizedExpenses + (overrides.extraExpenses || 0);
   const deductions = overrides.extraDeductions || 0;
 
-  // 2. Taxable profit
+  // 2. Taxable profit (business profit — the base for NI + health).
   const taxableProfit = Math.max(0, grossIncome - recognizedExpenses - deductions);
   trace.push({ step: 'taxableProfit', formula: 'income − expenses − deductions', value: taxableProfit });
 
-  // 3. Income tax
-  const incomeTax = calcIncomeTax(taxableProfit, profile.creditPoints, rulePack);
+  // 2b. Income-tax-only deductions (training fund for the self-employed, and the
+  // recognized portion of national-insurance dues paid). These lower the INCOME
+  // TAX base only — never the NI/health base — otherwise NI would reduce itself.
+  // The training-fund deposit is capped at min(deposit, rate×taxableProfit, cap).
+  const trainingFundRecognized = recognizedTrainingFund(
+    overrides.trainingFundDeposit || 0,
+    taxableProfit,
+    rulePack,
+  );
+  const niDeductible = Math.max(0, overrides.niDeductibleAmount || 0);
+  const incomeTaxDeductions = trainingFundRecognized + niDeductible;
+  const incomeTaxBase = Math.max(0, taxableProfit - incomeTaxDeductions);
+  if (incomeTaxDeductions > 0) {
+    trace.push({ step: 'incomeTaxDeductions', formula: 'קרן השתלמות מוכרת + חלק מוכר מדמי ב״ל', trainingFundRecognized, niDeductible, value: incomeTaxDeductions });
+  }
+
+  // 3. Income tax (on the profit after income-tax-only deductions)
+  const incomeTax = calcIncomeTax(incomeTaxBase, profile.creditPoints, rulePack);
   trace.push(incomeTax.trace);
 
-  // 4. NI + health
+  // 4. NI + health (on the business profit, before income-tax-only deductions)
   const niHealth = calcNiAndHealth(taxableProfit, rulePack);
   trace.push(niHealth.trace);
 
@@ -68,6 +85,10 @@ export function runCalculation({ yearData, profile, rulePack, scenario = 'expect
     annualGross: grossIncome,
     recognizedExpenses,
     taxableProfit,
+    incomeTaxDeductions,
+    trainingFundRecognized,
+    niDeductible,
+    incomeTaxBase,
     incomeTax: incomeTax.tax,
     incomeTaxBreakdown: incomeTax.breakdown,
     creditValue: incomeTax.creditValue,

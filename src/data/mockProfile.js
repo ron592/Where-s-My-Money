@@ -9,6 +9,8 @@ export const mockProfile = {
   defaultScenario: 'expected',
   rulePackVersion: '1.0.0',
   onboardingComplete: true,
+  // Annual income-tax deductions for the self-employed (illustrative defaults).
+  deductions: { trainingFundAnnual: 0, niPaidAnnual: 0 },
   privacy: {
     localOnly: true,
     cloudBackup: false,
@@ -30,6 +32,7 @@ export const emptyProfile = {
   defaultScenario: 'expected',
   rulePackVersion: '1.0.0',
   onboardingComplete: false,
+  deductions: { trainingFundAnnual: 0, niPaidAnnual: 0 },
   privacy: { localOnly: true, cloudBackup: false, biometricLock: false },
   ui: { dashboardVariant: '1a' },
 };

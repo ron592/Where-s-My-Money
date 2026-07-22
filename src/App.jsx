@@ -6,6 +6,8 @@ import WhatIfPage from './pages/WhatIfPage.jsx';
 import ReservePage from './pages/ReservePage.jsx';
 import ExplainPage from './pages/ExplainPage.jsx';
 import EntryPage from './pages/EntryPage.jsx';
+import MonthDetailPage from './pages/MonthDetailPage.jsx';
+import CalculatorPage from './pages/CalculatorPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import OnboardingPage from './pages/OnboardingPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -22,6 +24,8 @@ export default function App() {
         <Route path="/reserve" element={<ReservePage />} />
         <Route path="/explain" element={<ExplainPage />} />
         <Route path="/entry" element={<EntryPage />} />
+        <Route path="/month/:index" element={<MonthDetailPage />} />
+        <Route path="/calculator" element={<CalculatorPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="*" element={<NotFoundPage />} />

@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, Navigate } from 'react-router-dom';
 import TabBar from '../ui/TabBar.jsx';
 import { useAppData } from '../../context/AppDataContext.jsx';
 
@@ -9,7 +9,14 @@ import { useAppData } from '../../context/AppDataContext.jsx';
  */
 export default function AppLayout() {
   const location = useLocation();
-  const { profile } = useAppData();
+  const { profile, status } = useAppData();
+
+  // First run / not-yet-onboarded: send the user to onboarding to enter their
+  // own details before showing any screen (except onboarding itself).
+  const onOnboarding = location.pathname.startsWith('/onboarding');
+  if (status === 'ready' && profile && !profile.onboardingComplete && !onOnboarding) {
+    return <Navigate to="/onboarding" replace />;
+  }
 
   const variant = profile?.ui?.dashboardVariant || '1a';
   const onDashboard = location.pathname === '/dashboard';
@@ -17,7 +24,7 @@ export default function AppLayout() {
   const bg = darkTab ? '#14312a' : '#f4f2ee';
 
   // Full-screen routes (onboarding) hide the tab bar.
-  const chromeless = location.pathname.startsWith('/onboarding');
+  const chromeless = onOnboarding;
 
   return (
     <div className="app-shell">

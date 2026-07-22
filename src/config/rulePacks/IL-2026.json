@@ -18,6 +18,13 @@
   ],
   "surtax": { "annualThreshold": 698280, "rate": 0.03 },
   "creditPointAnnualValue": 2904,
+  "selfEmployedDeductions": {
+    "niDeductibleRate": 0.52,
+    "trainingFundDeductibleRateOfIncome": 0.045,
+    "trainingFundAnnualCap": 13203,
+    "trainingFundExemptDepositCap": 20566,
+    "note": "קרן השתלמות לעצמאי מוכרת לניכוי עד 4.5% מההכנסה החייבת ועד התקרה השנתית. 52% מדמי הביטוח הלאומי ששולמו מוכרים לניכוי. תקרת ההפקדה הפטורה ממס רווחי הון היא נפרדת. ערכי המחשה."
+  },
   "nationalInsurance": {
     "monthlyFloor": 3442,
     "monthlyCeiling": 51910,

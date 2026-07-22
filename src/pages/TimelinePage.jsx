@@ -43,7 +43,7 @@ export default function TimelinePage() {
           return (
             <div
               key={i}
-              onClick={() => navigate('/entry')}
+              onClick={() => navigate(`/month/${i}`)}
               style={{
                 background: '#fff',
                 borderRadius: tokens.radius.md,

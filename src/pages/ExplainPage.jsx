@@ -18,6 +18,9 @@ export default function ExplainPage() {
     { label: 'הכנסה שנתית צפויה', value: calc.annualGross, prov: 'estimated' },
     { label: 'הוצאות מוכרות צפויות', value: -calc.recognizedExpenses, prov: 'calculated' },
     { label: 'רווח חייב צפוי', value: calc.taxableProfit, prov: 'calculated', strong: true },
+    ...(calc.incomeTaxDeductions > 0
+      ? [{ label: 'ניכויים למס הכנסה (קרן השתלמות, דמי ב״ל)', value: -calc.incomeTaxDeductions, prov: 'entered' }]
+      : []),
     { label: 'מס הכנסה (אחרי נק׳ זיכוי)', value: calc.incomeTax, prov: 'calculated', rule: true },
     { label: 'ביטוח לאומי + מס בריאות', value: calc.niHealthTotal, prov: 'calculated', rule: true },
     { label: 'סה״כ חבות שנתית מוערכת', value: calc.totalLiability, prov: 'calculated', strong: true },

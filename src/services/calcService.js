@@ -1,4 +1,5 @@
 import { runCalculation } from '../engine/index.js';
+import { niDeductibleAmount } from '../engine/deductions.js';
 import { deriveAlerts } from '../data/alertTemplates.js';
 import { api } from './api.js';
 
@@ -12,8 +13,19 @@ const SOURCE = import.meta.env.VITE_DATA_SOURCE || 'mock';
  */
 export const calcService = {
   async calculate({ yearData, profile, rulePack, scenario, overrides = {} }) {
+    // Income-tax-only deductions from the profile: the training-fund deposit
+    // (capped inside the engine against taxable income) + the recognized portion
+    // of national-insurance dues paid.
+    const d = profile?.deductions || {};
+
     const merged = {
       ...overrides,
+      trainingFundDeposit:
+        overrides.trainingFundDeposit != null ? overrides.trainingFundDeposit : Number(d.trainingFundAnnual) || 0,
+      niDeductibleAmount:
+        overrides.niDeductibleAmount != null
+          ? overrides.niDeductibleAmount
+          : niDeductibleAmount(Number(d.niPaidAnnual) || 0, rulePack),
       advancesProjected:
         overrides.advancesProjected != null ? overrides.advancesProjected : yearData?.meta?.projectedAdvances || 0,
       monthsRemaining:
