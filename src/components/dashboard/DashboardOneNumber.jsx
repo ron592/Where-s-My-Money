@@ -65,7 +65,18 @@ export default function DashboardOneNumber({ profile, calc, onExplain }) {
           <Divider />
           <Stat label="שולם" value={formatNumber(calc.paidSoFar)} />
           <Divider />
-          <Stat label="פער צפוי" value={formatNumber(Math.abs(calc.expectedBalance))} highlight />
+          <Stat label={calc.expectedBalance < 0 ? 'החזר צפוי' : 'פער צפוי'} value={formatNumber(Math.abs(calc.expectedBalance))} highlight />
+        </div>
+      </div>
+
+      {/* tax breakdown */}
+      <div style={{ background: 'rgba(255,255,255,.06)', borderRadius: tokens.radius.xl, padding: 4, marginTop: 8 }}>
+        <div style={{ display: 'flex' }}>
+          <Stat label="מס הכנסה" value={formatNumber(calc.incomeTax)} />
+          <Divider />
+          <Stat label="ביטוח לאומי" value={formatNumber(calc.ni)} />
+          <Divider />
+          <Stat label="מס בריאות" value={formatNumber(calc.health)} />
         </div>
       </div>
 

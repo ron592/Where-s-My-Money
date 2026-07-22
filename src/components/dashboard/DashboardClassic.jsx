@@ -5,6 +5,7 @@ import KpiCard from '../ui/KpiCard.jsx';
 import ProgressBar from '../ui/ProgressBar.jsx';
 import MiniBarChart from '../ui/MiniBarChart.jsx';
 import ScenarioSwitcher from './ScenarioSwitcher.jsx';
+import LiabilitySummaryCard from './LiabilitySummaryCard.jsx';
 
 /** Dashboard direction 1a — classic cards. */
 export default function DashboardClassic({ profile, calc, yearData, scenario, onScenarioChange, onExplain }) {
@@ -79,6 +80,9 @@ export default function DashboardClassic({ profile, calc, yearData, scenario, on
         <KpiCard label="רווח חייב צפוי" value={formatNumber(calc.taxableProfit)} provenance="calculated" />
         <KpiCard label="חבות מוערכת" value={`~${formatNumber(calc.totalLiability)}`} provenance="calculated" dark />
       </div>
+
+      {/* organized tax summary */}
+      <LiabilitySummaryCard calc={calc} taxYear={profile.taxYearActive} />
 
       {/* gap bar */}
       <div

@@ -1,23 +1,28 @@
 /** Formatting helpers (Hebrew / ILS). Pure, no side effects. */
 
+// Up to 2 fraction digits (agorot) — but integers stay clean (no ".00").
 const nis = new Intl.NumberFormat('he-IL', {
   style: 'currency',
   currency: 'ILS',
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
-const plain = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
+const plain = new Intl.NumberFormat('he-IL', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
 
-/** ₪12,000 */
+/** ₪12,000 · ₪12,000.50 */
 export function formatCurrency(value) {
   if (value == null || Number.isNaN(value)) return '—';
-  return nis.format(Math.round(value));
+  return nis.format(value);
 }
 
-/** 12,000 (no symbol) */
+/** 12,000 · 12,000.5 (no symbol) */
 export function formatNumber(value) {
   if (value == null || Number.isNaN(value)) return '—';
-  return plain.format(Math.round(value));
+  return plain.format(value);
 }
 
 /** 149K — compact form for tight KPI chips */

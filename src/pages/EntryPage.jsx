@@ -87,6 +87,7 @@ export default function EntryPage() {
         <TextInput
           type="number"
           inputMode="decimal"
+          step="0.01"
           autoFocus
           value={values.amount}
           error={errors.amount}

@@ -1,6 +1,7 @@
 import { tokens } from '../../styles/tokens.js';
 import { formatNumber, formatCompact } from '../../engine/format.js';
 import KpiCard from '../ui/KpiCard.jsx';
+import LiabilitySummaryCard from './LiabilitySummaryCard.jsx';
 import { IconChevron } from '../ui/icons.jsx';
 
 /** Dashboard direction 1c — timeline-forward, cash-flow graph as the hero. */
@@ -109,6 +110,11 @@ export default function DashboardTimeline({ profile, calc, yearData, onExplain }
         <div style={{ flex: 1 }}>
           <KpiCard label="רווח" value={formatCompact(calc.taxableProfit)} provenance="calculated" compact />
         </div>
+      </div>
+
+      {/* organized tax summary */}
+      <div style={{ padding: '0 14px' }}>
+        <LiabilitySummaryCard calc={calc} taxYear={profile.taxYearActive} />
       </div>
 
       {/* recommend row */}

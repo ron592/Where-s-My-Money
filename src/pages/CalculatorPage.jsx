@@ -31,6 +31,7 @@ export default function CalculatorPage() {
   const [reserve, setReserve] = useState('');
   const [trainingFund, setTrainingFund] = useState('');
   const [niPaid, setNiPaid] = useState('');
+  const [paid, setPaid] = useState('');
   const [creditPoints, setCreditPoints] = useState(String(profile?.creditPoints ?? 2.25));
 
   const niRate = rulePack?.selfEmployedDeductions?.niDeductibleRate || 0;
@@ -49,6 +50,7 @@ export default function CalculatorPage() {
     const it = calcIncomeTax(incomeTaxBase, cp, rulePack);
     const nh = calcNiAndHealth(taxable, rulePack);
     const total = it.tax + nh.total;
+    const balance = total - num(paid); // >0 = owe, <0 = refund
     return {
       gross,
       taxable,
@@ -62,9 +64,11 @@ export default function CalculatorPage() {
       ni: nh.ni,
       health: nh.health,
       total,
+      paid: num(paid),
+      balance,
       effective: gross > 0 ? total / gross : 0,
     };
-  }, [income, expenses, reserve, trainingFund, niPaid, creditPoints, rulePack]);
+  }, [income, expenses, reserve, trainingFund, niPaid, paid, creditPoints, rulePack]);
 
   if (status === 'loading' || !rulePack) return <LoadingState />;
 
@@ -80,13 +84,13 @@ export default function CalculatorPage() {
 
       <div style={{ background: '#fff', border: `1px solid ${tokens.color.hairline}`, borderRadius: tokens.radius.lg, padding: '15px 15px 6px', marginBottom: 14 }}>
         <Field label="הכנסה שנתית מהעסק (₪)">
-          <TextInput type="number" inputMode="decimal" autoFocus value={income} onChange={(e) => setIncome(e.target.value)} placeholder="לדוגמה 180,000" />
+          <TextInput type="number" inputMode="decimal" step="0.01" autoFocus value={income} onChange={(e) => setIncome(e.target.value)} placeholder="לדוגמה 180,000" />
         </Field>
         <Field label="הוצאות מוכרות שנתיות (₪) — לא חובה">
-          <TextInput type="number" inputMode="decimal" value={expenses} onChange={(e) => setExpenses(e.target.value)} placeholder="0" />
+          <TextInput type="number" inputMode="decimal" step="0.01" value={expenses} onChange={(e) => setExpenses(e.target.value)} placeholder="0" />
         </Field>
         <Field label="תגמולי מילואים שנתיים (₪) — לא חובה" hint="נכללים בהכנסה החייבת, כפי שהמנוע מחשב">
-          <TextInput type="number" inputMode="decimal" value={reserve} onChange={(e) => setReserve(e.target.value)} placeholder="0" />
+          <TextInput type="number" inputMode="decimal" step="0.01" value={reserve} onChange={(e) => setReserve(e.target.value)} placeholder="0" />
         </Field>
 
         <div style={{ font: `700 11px ${tokens.font.family}`, color: tokens.color.muted, margin: '6px 0 10px' }}>
@@ -96,17 +100,20 @@ export default function CalculatorPage() {
           label="קרן השתלמות — הפקדה שנתית (₪)"
           hint={`מוכר עד ${Math.round((rulePack.selfEmployedDeductions?.trainingFundDeductibleRateOfIncome || 0) * 100)}% מההכנסה החייבת ועד ${formatNumber(rulePack.selfEmployedDeductions?.trainingFundAnnualCap || 0)} ₪${num(trainingFund) > 0 ? ` · מוכר: ${formatNumber(Math.round(result.trainingFundRecognized))} ₪` : ''}`}
         >
-          <TextInput type="number" inputMode="decimal" value={trainingFund} onChange={(e) => setTrainingFund(e.target.value)} placeholder="0" />
+          <TextInput type="number" inputMode="decimal" step="0.01" value={trainingFund} onChange={(e) => setTrainingFund(e.target.value)} placeholder="0" />
         </Field>
         <Field
           label="דמי ביטוח לאומי ששולמו כעצמאי (₪)"
           hint={`מוכר לניכוי ~${Math.round(niRate * 100)}%${num(niPaid) > 0 ? ` = ${formatNumber(Math.round(result.niDeductible))} ₪` : ''}`}
         >
-          <TextInput type="number" inputMode="decimal" value={niPaid} onChange={(e) => setNiPaid(e.target.value)} placeholder="0" />
+          <TextInput type="number" inputMode="decimal" step="0.01" value={niPaid} onChange={(e) => setNiPaid(e.target.value)} placeholder="0" />
         </Field>
 
         <Field label="נקודות זיכוי" hint="ברירת מחדל מהפרופיל שלך — ניתן לשנות">
           <TextInput type="number" step="0.25" value={creditPoints} onChange={(e) => setCreditPoints(e.target.value)} />
+        </Field>
+        <Field label="מקדמות ומס ששולם השנה (₪) — לא חובה" hint="ניכוי במקור + מקדמות ששולמו — כדי לחשב החזר/יתרה">
+          <TextInput type="number" inputMode="decimal" step="0.01" value={paid} onChange={(e) => setPaid(e.target.value)} placeholder="0" />
         </Field>
       </div>
 
@@ -139,12 +146,38 @@ export default function CalculatorPage() {
             </div>
             <div className="num" style={{ font: `800 22px ${tokens.font.family}` }}>{formatNumber(result.total)} ₪</div>
           </div>
+
+          <BalanceRow balance={result.balance} paid={result.paid} />
         </>
       )}
 
       <p style={{ font: `500 11px/1.6 ${tokens.font.family}`, color: tokens.color.muted, marginTop: 14 }}>
         הערכה בלבד לפי חבילת הכללים <b>{rulePack.id}</b>{rulePack.verified ? '' : ' 🟠 (טעונת אימות)'} · אינה חישוב מס רשמי.
       </p>
+    </div>
+  );
+}
+
+/** Refund / owe summary — expected tax to pay or refund due, for the year. */
+function BalanceRow({ balance, paid }) {
+  const owe = balance > 1;
+  const refund = balance < -1;
+  const bg = refund ? tokens.color.statusGreen : owe ? tokens.color.statusRed : tokens.color.muted;
+  const title = refund ? 'החזר מס צפוי 🎉' : owe ? 'מס צפוי לתשלום' : 'מאוזן — אין יתרה';
+  const caption = refund
+    ? 'לפי הסכומים שהזנת, אתה צפוי להיות זכאי להחזר'
+    : owe
+      ? 'לפי הסכומים שהזנת, צפויה יתרה לתשלום'
+      : 'החבות שווה למה ששולם';
+  return (
+    <div style={{ background: bg, borderRadius: tokens.radius.lg, padding: '14px 16px', marginTop: 10, color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div>
+        <div style={{ font: `800 14px ${tokens.font.family}` }}>{title}</div>
+        <div style={{ font: `500 11px ${tokens.font.family}`, opacity: 0.9, marginTop: 3 }}>
+          {caption}{paid > 0 ? ` · שולם ${formatNumber(paid)} ₪` : ''}
+        </div>
+      </div>
+      <div className="num" style={{ font: `800 20px ${tokens.font.family}` }}>{formatNumber(Math.abs(Math.round(balance)))} ₪</div>
     </div>
   );
 }

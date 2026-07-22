@@ -14,6 +14,9 @@ export default function ExplainPage() {
   if (status === 'loading' || !calc) return <LoadingState />;
   if (status === 'error') return <ErrorState error={error} onRetry={reload} />;
 
+  const owe = calc.expectedBalance > 1;
+  const refund = calc.expectedBalance < -1;
+
   const lines = [
     { label: 'הכנסה שנתית צפויה', value: calc.annualGross, prov: 'estimated' },
     { label: 'הוצאות מוכרות צפויות', value: -calc.recognizedExpenses, prov: 'calculated' },
@@ -26,7 +29,13 @@ export default function ExplainPage() {
     { label: 'סה״כ חבות שנתית מוערכת', value: calc.totalLiability, prov: 'calculated', strong: true },
     { label: 'מקדמות ששולמו + ניכוי במקור', value: -calc.paidSoFar, prov: 'entered' },
     { label: 'מקדמות צפויות עד סוף השנה', value: -calc.advancesProjected, prov: 'estimated' },
-    { label: 'יתרה צפויה לתשלום', value: calc.expectedBalance, prov: 'calculated', strong: true },
+    {
+      label: owe ? 'מס צפוי לתשלום' : refund ? 'החזר מס צפוי 🎉' : 'יתרה — מאוזן',
+      value: Math.abs(calc.expectedBalance),
+      prov: 'calculated',
+      strong: true,
+      balanceKind: owe ? 'owe' : refund ? 'refund' : 'zero',
+    },
   ];
 
   return (
@@ -51,7 +60,20 @@ export default function ExplainPage() {
               <ProvenanceDot type={l.prov} />
               {l.rule && <ProvenanceDot type="official" />}
             </span>
-            <span className="num" style={{ font: `${l.strong ? 800 : 600} 13px ${tokens.font.family}`, color: l.value < 0 ? tokens.color.muted : tokens.color.ink }}>
+            <span
+              className="num"
+              style={{
+                font: `${l.strong ? 800 : 600} 13px ${tokens.font.family}`,
+                color:
+                  l.balanceKind === 'refund'
+                    ? tokens.color.statusGreen
+                    : l.balanceKind === 'owe'
+                      ? tokens.color.statusRed
+                      : l.value < 0
+                        ? tokens.color.muted
+                        : tokens.color.ink,
+              }}
+            >
               {l.value < 0 ? '−' : ''}
               {formatNumber(Math.abs(l.value))} ₪
             </span>

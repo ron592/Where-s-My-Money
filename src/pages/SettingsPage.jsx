@@ -209,6 +209,7 @@ function DeductionField({ label, hint, value, onCommit }) {
       <TextInput
         type="number"
         inputMode="decimal"
+        step="0.01"
         value={val}
         onChange={(e) => setVal(e.target.value)}
         onBlur={commit}

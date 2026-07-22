@@ -134,6 +134,7 @@ function AmountRow({ item, label, onSave, onDelete }) {
       <input
         type="number"
         inputMode="decimal"
+        step="0.01"
         value={val}
         onChange={(e) => setVal(e.target.value)}
         onBlur={commit}

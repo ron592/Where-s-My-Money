@@ -203,7 +203,7 @@ function AddReserveForm({ yearData, onSave, onCancel }) {
         </div>
         <div style={{ flex: 1 }}>
           <Field label="תגמול (₪) — לא חובה" error={errors.amount}>
-            <TextInput type="number" inputMode="decimal" value={v.amount} error={errors.amount} onChange={(e) => set({ amount: e.target.value })} placeholder="0" />
+            <TextInput type="number" inputMode="decimal" step="0.01" value={v.amount} error={errors.amount} onChange={(e) => set({ amount: e.target.value })} placeholder="0" />
           </Field>
         </div>
       </div>
